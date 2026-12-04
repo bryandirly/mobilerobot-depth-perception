@@ -1,0 +1,18 @@
+# ROS 2 colcon build artifacts
+build/
+install/
+log/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Temporary / editor files
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+/tmp/

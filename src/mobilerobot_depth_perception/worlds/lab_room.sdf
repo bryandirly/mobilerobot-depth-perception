@@ -1,0 +1,372 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="lab_room">
+    <!-- Gazebo Jetty Core World System Plugins -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <gravity>0 0 -9.8</gravity>
+    <physics name="default_physics" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.65 0.65 0.68 1.0</ambient>
+      <background>0.85 0.87 0.90 1.0</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <!-- Crisp Overhead Indoor Lab Lighting (dual directional = zero floating point-light wireframes) -->
+    <light type="directional" name="overhead_sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>3.75 6.5 10.0 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.25 -0.15 -0.96</direction>
+    </light>
+    <light type="directional" name="overhead_fill">
+      <cast_shadows>false</cast_shadows>
+      <pose>3.75 6.5 10.0 0 0 0</pose>
+      <diffuse>0.45 0.45 0.48 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>0.30 0.25 -0.92</direction>
+    </light>
+
+    <!-- =================================================================== -->
+    <!-- Ground Plane & Light-Gray Lab Floor                                 -->
+    <!-- =================================================================== -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>40 40</size></plane>
+          </geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="outer_backdrop">
+          <pose>3.75 6.5 -0.004 0 0 0</pose>
+          <geometry><box><size>30 30 0.004</size></box></geometry>
+          <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.64 0.66 0.69 1</diffuse></material>
+        </visual>
+        <visual name="lab_interior_floor">
+          <pose>3.75 6.5 -0.001 0 0 0</pose>
+          <geometry><box><size>7.50 13.00 0.002</size></box></geometry>
+          <material><ambient>0.82 0.83 0.85 1</ambient><diffuse>0.84 0.85 0.87 1</diffuse><specular>0.08 0.08 0.08 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- Room Shell & Partition Walls (Thickness 0.15 m, Height 3.0 m)       -->
+    <!-- Interior coordinates: X = 0.0..7.50 m, Y = 0.0..13.00 m             -->
+    <!-- =================================================================== -->
+    <model name="lab_walls">
+      <static>true</static>
+      <link name="walls_link">
+        <!-- Outer North Wall: Y = 13.00..13.15, X = -0.15..7.65 -->
+        <collision name="wall_north_col"><pose>3.75 13.075 1.5 0 0 0</pose><geometry><box><size>7.80 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_north_vis"><pose>3.75 13.075 1.5 0 0 0</pose><geometry><box><size>7.80 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_north_cap"><pose>3.75 13.075 3.01 0 0 0</pose><geometry><box><size>7.80 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Outer South Wall: Y = -0.15..0.00, X = -0.15..7.65 -->
+        <collision name="wall_south_col"><pose>3.75 -0.075 1.5 0 0 0</pose><geometry><box><size>7.80 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_south_vis"><pose>3.75 -0.075 1.5 0 0 0</pose><geometry><box><size>7.80 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_south_cap"><pose>3.75 -0.075 3.01 0 0 0</pose><geometry><box><size>7.80 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Outer East Wall: X = 7.50..7.65, Y = 0.00..13.00 -->
+        <collision name="wall_east_col"><pose>7.575 6.5 1.5 0 0 0</pose><geometry><box><size>0.15 13.00 3.0</size></box></geometry></collision>
+        <visual name="wall_east_vis"><pose>7.575 6.5 1.5 0 0 0</pose><geometry><box><size>0.15 13.00 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_east_cap"><pose>7.575 6.5 3.01 0 0 0</pose><geometry><box><size>0.15 13.00 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Outer West Wall Lower Segment: X = -0.15..0.00, Y = 0.00..9.80 -->
+        <collision name="wall_west_lower_col"><pose>-0.075 4.90 1.5 0 0 0</pose><geometry><box><size>0.15 9.80 3.0</size></box></geometry></collision>
+        <visual name="wall_west_lower_vis"><pose>-0.075 4.90 1.5 0 0 0</pose><geometry><box><size>0.15 9.80 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_west_lower_cap"><pose>-0.075 4.90 3.01 0 0 0</pose><geometry><box><size>0.15 9.80 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Outer West Wall Upper Segment: X = -0.15..0.00, Y = 11.00..13.00 -->
+        <collision name="wall_west_upper_col"><pose>-0.075 12.00 1.5 0 0 0</pose><geometry><box><size>0.15 2.00 3.0</size></box></geometry></collision>
+        <visual name="wall_west_upper_vis"><pose>-0.075 12.00 1.5 0 0 0</pose><geometry><box><size>0.15 2.00 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_west_upper_cap"><pose>-0.075 12.00 3.01 0 0 0</pose><geometry><box><size>0.15 2.00 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Header above Door 1 (Upper-Left Main Entry): Y = 9.80..11.00, Z = 2.10..3.00 -->
+        <collision name="wall_door1_header_col"><pose>-0.075 10.40 2.55 0 0 0</pose><geometry><box><size>0.15 1.20 0.90</size></box></geometry></collision>
+        <visual name="wall_door1_header_vis"><pose>-0.075 10.40 2.55 0 0 0</pose><geometry><box><size>0.15 1.20 0.90</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+
+        <!-- Zone 3 North Partition Wall: Y = 4.80, X = 2.40..7.50 -->
+        <collision name="wall_z3_north_col"><pose>4.95 4.80 1.5 0 0 0</pose><geometry><box><size>5.10 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_z3_north_vis"><pose>4.95 4.80 1.5 0 0 0</pose><geometry><box><size>5.10 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_z3_north_cap"><pose>4.95 4.80 3.01 0 0 0</pose><geometry><box><size>5.10 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Zone 3 South Partition Wall: Y = 2.30, X = 2.40..7.50 -->
+        <collision name="wall_z3_south_col"><pose>4.95 2.30 1.5 0 0 0</pose><geometry><box><size>5.10 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_z3_south_vis"><pose>4.95 2.30 1.5 0 0 0</pose><geometry><box><size>5.10 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_z3_south_cap"><pose>4.95 2.30 3.01 0 0 0</pose><geometry><box><size>5.10 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Zone 3 West Partition Wall: X = 2.40, Y = 2.30..3.90 (leaving 0.90 m doorway at Y=3.90..4.80) -->
+        <collision name="wall_z3_west_col"><pose>2.40 3.10 1.5 0 0 0</pose><geometry><box><size>0.15 1.60 3.0</size></box></geometry></collision>
+        <visual name="wall_z3_west_vis"><pose>2.40 3.10 1.5 0 0 0</pose><geometry><box><size>0.15 1.60 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_z3_west_cap"><pose>2.40 3.10 3.01 0 0 0</pose><geometry><box><size>0.15 1.60 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Header lintel over Zone 3 Open Doorway: X = 2.40, Y = 3.90..4.80, Z = 2.10..3.00 -->
+        <collision name="wall_z3_door_header_col"><pose>2.40 4.35 2.55 0 0 0</pose><geometry><box><size>0.15 0.90 0.90</size></box></geometry></collision>
+        <visual name="wall_z3_door_header_vis"><pose>2.40 4.35 2.55 0 0 0</pose><geometry><box><size>0.15 0.90 0.90</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+
+        <!-- Bottom-Right Storage/Office Room North Wall: Y = 1.20, X = 3.40..7.50 -->
+        <collision name="wall_storage_north_col"><pose>5.45 1.20 1.5 0 0 0</pose><geometry><box><size>4.10 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_storage_north_vis"><pose>5.45 1.20 1.5 0 0 0</pose><geometry><box><size>4.10 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_storage_north_cap"><pose>5.45 1.20 3.01 0 0 0</pose><geometry><box><size>4.10 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Bottom-Left Vestibule Horizontal Wall Stubs (Y = 1.35) -->
+        <collision name="wall_vest_h_west_col"><pose>0.225 1.35 1.5 0 0 0</pose><geometry><box><size>0.45 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_vest_h_west_vis"><pose>0.225 1.35 1.5 0 0 0</pose><geometry><box><size>0.45 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_vest_h_west_cap"><pose>0.225 1.35 3.01 0 0 0</pose><geometry><box><size>0.45 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <collision name="wall_vest_h_east_col"><pose>2.0625 1.35 1.5 0 0 0</pose><geometry><box><size>0.425 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_vest_h_east_vis"><pose>2.0625 1.35 1.5 0 0 0</pose><geometry><box><size>0.425 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_vest_h_east_cap"><pose>2.0625 1.35 3.01 0 0 0</pose><geometry><box><size>0.425 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Header above Door 2: Y = 1.35, X = 0.45..1.85, Z = 2.10..3.00 -->
+        <collision name="wall_door2_header_col"><pose>1.15 1.35 2.55 0 0 0</pose><geometry><box><size>1.40 0.15 0.90</size></box></geometry></collision>
+        <visual name="wall_door2_header_vis"><pose>1.15 1.35 2.55 0 0 0</pose><geometry><box><size>1.40 0.15 0.90</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+
+        <!-- Bottom-Left Vestibule Vertical Wall Stubs (X = 2.20) -->
+        <collision name="wall_vest_v_south_col"><pose>2.20 0.075 1.5 0 0 0</pose><geometry><box><size>0.15 0.15 3.0</size></box></geometry></collision>
+        <visual name="wall_vest_v_south_vis"><pose>2.20 0.075 1.5 0 0 0</pose><geometry><box><size>0.15 0.15 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_vest_v_south_cap"><pose>2.20 0.075 3.01 0 0 0</pose><geometry><box><size>0.15 0.15 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <collision name="wall_vest_v_north_col"><pose>2.20 1.30 1.5 0 0 0</pose><geometry><box><size>0.15 0.10 3.0</size></box></geometry></collision>
+        <visual name="wall_vest_v_north_vis"><pose>2.20 1.30 1.5 0 0 0</pose><geometry><box><size>0.15 0.10 3.0</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+        <visual name="wall_vest_v_north_cap"><pose>2.20 1.30 3.01 0 0 0</pose><geometry><box><size>0.15 0.10 0.02</size></box></geometry><material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material></visual>
+
+        <!-- Header above Door 3: X = 2.20, Y = 0.15..1.25, Z = 2.10..3.00 -->
+        <collision name="wall_door3_header_col"><pose>2.20 0.70 2.55 0 0 0</pose><geometry><box><size>0.15 1.10 0.90</size></box></geometry></collision>
+        <visual name="wall_door3_header_vis"><pose>2.20 0.70 2.55 0 0 0</pose><geometry><box><size>0.15 1.10 0.90</size></box></geometry><material><ambient>0.86 0.87 0.89 1</ambient><diffuse>0.88 0.89 0.91 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 3 Yellow Doors (Height 2.10 m, Amber Frame + Yellow Door Panel)     -->
+    <!-- =================================================================== -->
+    <model name="lab_yellow_doors">
+      <static>true</static>
+      <link name="doors_link">
+        <!-- Door 1: Upper-Left Main Entry (X=0.0, Y=9.80..11.00 m, width 1.20 m) -->
+        <collision name="door1_panel_col"><pose>-0.06 10.40 1.03 0 0 0</pose><geometry><box><size>0.06 1.12 2.06</size></box></geometry></collision>
+        <visual name="door1_panel_vis"><pose>-0.06 10.40 1.03 0 0 0</pose><geometry><box><size>0.06 1.12 2.06</size></box></geometry><material><ambient>0.92 0.74 0.12 1</ambient><diffuse>0.96 0.78 0.14 1</diffuse></material></visual>
+        <visual name="door1_frame_s"><pose>-0.05 9.82 1.05 0 0 0</pose><geometry><box><size>0.16 0.04 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door1_frame_n"><pose>-0.05 10.98 1.05 0 0 0</pose><geometry><box><size>0.16 0.04 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door1_frame_top"><pose>-0.05 10.40 2.08 0 0 0</pose><geometry><box><size>0.16 1.20 0.04</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door1_top_marker"><pose>-0.05 10.40 3.015 0 0 0</pose><geometry><box><size>0.16 1.20 0.025</size></box></geometry><material><ambient>0.94 0.76 0.10 1</ambient><diffuse>0.98 0.80 0.12 1</diffuse></material></visual>
+        <visual name="door1_handle"><pose>-0.01 9.96 1.02 0 0 0</pose><geometry><box><size>0.05 0.12 0.03</size></box></geometry><material><ambient>0.75 0.77 0.80 1</ambient><diffuse>0.80 0.82 0.85 1</diffuse></material></visual>
+
+        <!-- Door 2: Bottom-Left Horizontal Vestibule (Y=1.35 m, X=0.45..1.85 m, width 1.40 m) -->
+        <collision name="door2_panel_col"><pose>1.15 1.35 1.03 0 0 0</pose><geometry><box><size>1.32 0.06 2.06</size></box></geometry></collision>
+        <visual name="door2_panel_vis"><pose>1.15 1.35 1.03 0 0 0</pose><geometry><box><size>1.32 0.06 2.06</size></box></geometry><material><ambient>0.92 0.74 0.12 1</ambient><diffuse>0.96 0.78 0.14 1</diffuse></material></visual>
+        <visual name="door2_frame_w"><pose>0.47 1.35 1.05 0 0 0</pose><geometry><box><size>0.04 0.16 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door2_frame_e"><pose>1.83 1.35 1.05 0 0 0</pose><geometry><box><size>0.04 0.16 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door2_frame_top"><pose>1.15 1.35 2.08 0 0 0</pose><geometry><box><size>1.40 0.16 0.04</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door2_top_marker"><pose>1.15 1.35 3.015 0 0 0</pose><geometry><box><size>1.40 0.16 0.025</size></box></geometry><material><ambient>0.94 0.76 0.10 1</ambient><diffuse>0.98 0.80 0.12 1</diffuse></material></visual>
+        <visual name="door2_handle"><pose>1.68 1.35 1.02 0 0 0</pose><geometry><box><size>0.12 0.12 0.03</size></box></geometry><material><ambient>0.75 0.77 0.80 1</ambient><diffuse>0.80 0.82 0.85 1</diffuse></material></visual>
+
+        <!-- Door 3: Bottom-Left Vertical Vestibule (X=2.20 m, Y=0.15..1.25 m, width 1.10 m) -->
+        <collision name="door3_panel_col"><pose>2.20 0.70 1.03 0 0 0</pose><geometry><box><size>0.06 1.02 2.06</size></box></geometry></collision>
+        <visual name="door3_panel_vis"><pose>2.20 0.70 1.03 0 0 0</pose><geometry><box><size>0.06 1.02 2.06</size></box></geometry><material><ambient>0.92 0.74 0.12 1</ambient><diffuse>0.96 0.78 0.14 1</diffuse></material></visual>
+        <visual name="door3_frame_s"><pose>2.20 0.17 1.05 0 0 0</pose><geometry><box><size>0.16 0.04 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door3_frame_n"><pose>2.20 1.23 1.05 0 0 0</pose><geometry><box><size>0.16 0.04 2.10</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door3_frame_top"><pose>2.20 0.70 2.08 0 0 0</pose><geometry><box><size>0.16 1.10 0.04</size></box></geometry><material><ambient>0.68 0.50 0.05 1</ambient><diffuse>0.74 0.54 0.06 1</diffuse></material></visual>
+        <visual name="door3_top_marker"><pose>2.20 0.70 3.015 0 0 0</pose><geometry><box><size>0.16 1.10 0.025</size></box></geometry><material><ambient>0.94 0.76 0.10 1</ambient><diffuse>0.98 0.80 0.12 1</diffuse></material></visual>
+        <visual name="door3_handle"><pose>2.20 0.30 1.02 0 0 0</pose><geometry><box><size>0.12 0.12 0.03</size></box></geometry><material><ambient>0.75 0.77 0.80 1</ambient><diffuse>0.80 0.82 0.85 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- Zone 1: Top Computer Cubicle Cluster (X=2.45..6.05, Y=9.80..11.30)  -->
+    <!-- Overhanging tabletop Z=0.71..0.75 m + 6 open legs + 2x3 dividers    -->
+    <!-- =================================================================== -->
+    <model name="zone1_cubicle_cluster">
+      <static>true</static>
+      <link name="table_link">
+        <!-- Overhanging Tabletop -->
+        <collision name="z1_top_col"><pose>4.25 10.55 0.73 0 0 0</pose><geometry><box><size>3.60 1.50 0.04</size></box></geometry></collision>
+        <visual name="z1_top_vis"><pose>4.25 10.55 0.73 0 0 0</pose><geometry><box><size>3.60 1.50 0.04</size></box></geometry><material><ambient>0.74 0.63 0.48 1</ambient><diffuse>0.78 0.67 0.52 1</diffuse></material></visual>
+
+        <!-- 6 Open Slim Support Legs (0.05 x 0.05 x 0.71 m) -->
+        <collision name="z1_leg1_col"><pose>2.53 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg1_vis"><pose>2.53 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z1_leg2_col"><pose>2.53 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg2_vis"><pose>2.53 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z1_leg3_col"><pose>4.25 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg3_vis"><pose>4.25 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z1_leg4_col"><pose>4.25 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg4_vis"><pose>4.25 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z1_leg5_col"><pose>5.97 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg5_vis"><pose>5.97 9.88 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z1_leg6_col"><pose>5.97 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z1_leg6_vis"><pose>5.97 11.22 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <!-- Cubicle Partitions (0.45 m tall above tabletop: Z = 0.75..1.20 m) -->
+        <!-- Central longitudinal divider along Y = 10.55 m -->
+        <collision name="z1_div_long_col"><pose>4.25 10.55 0.975 0 0 0</pose><geometry><box><size>3.60 0.03 0.45</size></box></geometry></collision>
+        <visual name="z1_div_long_vis"><pose>4.25 10.55 0.975 0 0 0</pose><geometry><box><size>3.60 0.03 0.45</size></box></geometry><material><ambient>0.34 0.42 0.52 1</ambient><diffuse>0.38 0.47 0.58 1</diffuse></material></visual>
+
+        <!-- Transverse divider 1 at X = 3.65 m -->
+        <collision name="z1_div_t1_col"><pose>3.65 10.55 0.975 0 0 0</pose><geometry><box><size>0.03 1.50 0.45</size></box></geometry></collision>
+        <visual name="z1_div_t1_vis"><pose>3.65 10.55 0.975 0 0 0</pose><geometry><box><size>0.03 1.50 0.45</size></box></geometry><material><ambient>0.34 0.42 0.52 1</ambient><diffuse>0.38 0.47 0.58 1</diffuse></material></visual>
+
+        <!-- Transverse divider 2 at X = 4.85 m -->
+        <collision name="z1_div_t2_col"><pose>4.85 10.55 0.975 0 0 0</pose><geometry><box><size>0.03 1.50 0.45</size></box></geometry></collision>
+        <visual name="z1_div_t2_vis"><pose>4.85 10.55 0.975 0 0 0</pose><geometry><box><size>0.03 1.50 0.45</size></box></geometry><material><ambient>0.34 0.42 0.52 1</ambient><diffuse>0.38 0.47 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- 6 Desktop Workstations inside Zone 1 Cubicle Bays -->
+    <include><uri>model://lab_workstation_pc</uri><name>pc_north_1</name><pose>3.05 10.82 0.75 0 0 1.5708</pose></include>
+    <include><uri>model://lab_workstation_pc</uri><name>pc_north_2</name><pose>4.25 10.82 0.75 0 0 1.5708</pose></include>
+    <include><uri>model://lab_workstation_pc</uri><name>pc_north_3</name><pose>5.45 10.82 0.75 0 0 1.5708</pose></include>
+    <include><uri>model://lab_workstation_pc</uri><name>pc_south_1</name><pose>3.05 10.28 0.75 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_workstation_pc</uri><name>pc_south_2</name><pose>4.25 10.28 0.75 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_workstation_pc</uri><name>pc_south_3</name><pose>5.45 10.28 0.75 0 0 -1.5708</pose></include>
+
+    <!-- =================================================================== -->
+    <!-- Zone 2: Middle Open Work / Meeting Table (X=2.55..5.95, Y=6.40..7.70)-->
+    <!-- Overhanging tabletop Z=0.71..0.75 m + 4 open slim legs              -->
+    <!-- =================================================================== -->
+    <model name="zone2_open_table">
+      <static>true</static>
+      <link name="table_link">
+        <collision name="z2_top_col"><pose>4.25 7.05 0.73 0 0 0</pose><geometry><box><size>3.40 1.30 0.04</size></box></geometry></collision>
+        <visual name="z2_top_vis"><pose>4.25 7.05 0.73 0 0 0</pose><geometry><box><size>3.40 1.30 0.04</size></box></geometry><material><ambient>0.74 0.63 0.48 1</ambient><diffuse>0.78 0.67 0.52 1</diffuse></material></visual>
+
+        <collision name="z2_leg1_col"><pose>2.65 6.50 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z2_leg1_vis"><pose>2.65 6.50 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z2_leg2_col"><pose>2.65 7.60 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z2_leg2_vis"><pose>2.65 7.60 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z2_leg3_col"><pose>5.85 6.50 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z2_leg3_vis"><pose>5.85 6.50 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z2_leg4_col"><pose>5.85 7.60 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z2_leg4_vis"><pose>5.85 7.60 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- East Wall & Partition L-Shaped Side Counter / Bench                 -->
+    <!-- East: X=6.85..7.50, Y=4.95..12.20 | Partition: X=3.40..6.85, Y=4.95..5.55 -->
+    <!-- =================================================================== -->
+    <model name="side_l_counter">
+      <static>true</static>
+      <link name="counter_link">
+        <!-- Long East Bench Top -->
+        <collision name="east_top_col"><pose>7.175 8.575 0.73 0 0 0</pose><geometry><box><size>0.65 7.25 0.04</size></box></geometry></collision>
+        <visual name="east_top_vis"><pose>7.175 8.575 0.73 0 0 0</pose><geometry><box><size>0.65 7.25 0.04</size></box></geometry><material><ambient>0.66 0.68 0.71 1</ambient><diffuse>0.70 0.72 0.75 1</diffuse></material></visual>
+
+        <!-- Horizontal Partition Bench Top (joins cleanly at X = 6.85) -->
+        <collision name="part_top_col"><pose>5.125 5.25 0.73 0 0 0</pose><geometry><box><size>3.45 0.60 0.04</size></box></geometry></collision>
+        <visual name="part_top_vis"><pose>5.125 5.25 0.73 0 0 0</pose><geometry><box><size>3.45 0.60 0.04</size></box></geometry><material><ambient>0.66 0.68 0.71 1</ambient><diffuse>0.70 0.72 0.75 1</diffuse></material></visual>
+
+        <!-- Open Slim Support Legs (0.05 x 0.05 x 0.71 m) -->
+        <collision name="ec_leg1_col"><pose>6.92 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg1_vis"><pose>6.92 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="ec_leg2_col"><pose>7.43 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg2_vis"><pose>7.43 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="ec_leg3_col"><pose>6.92 7.40 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg3_vis"><pose>6.92 7.40 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="ec_leg4_col"><pose>7.43 7.40 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg4_vis"><pose>7.43 7.40 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="ec_leg5_col"><pose>6.92 9.80 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg5_vis"><pose>6.92 9.80 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="ec_leg6_col"><pose>7.43 9.80 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg6_vis"><pose>7.43 9.80 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="ec_leg7_col"><pose>6.92 12.13 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg7_vis"><pose>6.92 12.13 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="ec_leg8_col"><pose>7.43 12.13 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="ec_leg8_vis"><pose>7.43 12.13 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="pc_leg1_col"><pose>3.48 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="pc_leg1_vis"><pose>3.48 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="pc_leg2_col"><pose>3.48 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="pc_leg2_vis"><pose>3.48 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="pc_leg3_col"><pose>5.15 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="pc_leg3_vis"><pose>5.15 5.02 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+        <collision name="pc_leg4_col"><pose>5.15 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="pc_leg4_vis"><pose>5.15 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="pc_leg5_col"><pose>6.80 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="pc_leg5_vis"><pose>6.80 5.48 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- Zone 3: Secondary Table Inside Partitioned Room (X=3.45..6.65, Y=3.05..4.05) -->
+    <!-- =================================================================== -->
+    <model name="zone3_subroom_table">
+      <static>true</static>
+      <link name="table_link">
+        <collision name="z3_top_col"><pose>5.05 3.55 0.73 0 0 0</pose><geometry><box><size>3.20 1.00 0.04</size></box></geometry></collision>
+        <visual name="z3_top_vis"><pose>5.05 3.55 0.73 0 0 0</pose><geometry><box><size>3.20 1.00 0.04</size></box></geometry><material><ambient>0.74 0.63 0.48 1</ambient><diffuse>0.78 0.67 0.52 1</diffuse></material></visual>
+
+        <collision name="z3_leg1_col"><pose>3.55 3.15 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z3_leg1_vis"><pose>3.55 3.15 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z3_leg2_col"><pose>3.55 3.95 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z3_leg2_vis"><pose>3.55 3.95 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z3_leg3_col"><pose>6.55 3.15 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z3_leg3_vis"><pose>6.55 3.15 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+
+        <collision name="z3_leg4_col"><pose>6.55 3.95 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <visual name="z3_leg4_vis"><pose>6.55 3.95 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry><material><ambient>0.18 0.19 0.21 1</ambient><diffuse>0.20 0.21 0.23 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 19 Laboratory Chairs (Reusable model://lab_chair)                   -->
+    <!-- =================================================================== -->
+    <!-- Zone 1 (6 chairs): 3 North facing South (-pi/2), 3 South facing North (+pi/2) -->
+    <include><uri>model://lab_chair</uri><name>chair_z1_n1</name><pose>3.05 11.65 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z1_n2</name><pose>4.25 11.65 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z1_n3</name><pose>5.45 11.65 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z1_s1</name><pose>3.05 9.45 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z1_s2</name><pose>4.25 9.45 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z1_s3</name><pose>5.45 9.45 0 0 0 1.5708</pose></include>
+
+    <!-- Zone 2 (7 chairs): 3 North, 3 South, + 1 West head facing East (0.0) -->
+    <include><uri>model://lab_chair</uri><name>chair_z2_n1</name><pose>3.15 8.05 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_n2</name><pose>4.25 8.05 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_n3</name><pose>5.35 8.05 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_s1</name><pose>3.15 6.05 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_s2</name><pose>4.25 6.05 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_s3</name><pose>5.35 6.05 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z2_west</name><pose>2.15 7.05 0 0 0 0.0</pose></include>
+
+    <!-- Zone 3 (6 chairs): 3 North facing South (-pi/2), 3 South facing North (+pi/2) -->
+    <include><uri>model://lab_chair</uri><name>chair_z3_n1</name><pose>4.05 4.35 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z3_n2</name><pose>5.05 4.35 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z3_n3</name><pose>6.05 4.35 0 0 0 -1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z3_s1</name><pose>4.05 2.75 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z3_s2</name><pose>5.05 2.75 0 0 0 1.5708</pose></include>
+    <include><uri>model://lab_chair</uri><name>chair_z3_s3</name><pose>6.05 2.75 0 0 0 1.5708</pose></include>
+
+  </world>
+</sdf>

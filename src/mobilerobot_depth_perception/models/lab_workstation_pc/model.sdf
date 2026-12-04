@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="lab_workstation_pc">
+    <static>true</static>
+    <link name="pc_link">
+      <!-- Monitor base -->
+      <visual name="monitor_base">
+        <pose>-0.08 0 0.008 0 0 0</pose>
+        <geometry><box><size>0.14 0.20 0.016</size></box></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.16 0.16 0.18 1</diffuse></material>
+      </visual>
+      <!-- Monitor stand neck -->
+      <visual name="monitor_neck">
+        <pose>-0.11 0 0.11 0 0 0</pose>
+        <geometry><box><size>0.03 0.05 0.20</size></box></geometry>
+        <material><ambient>0.14 0.14 0.16 1</ambient><diffuse>0.18 0.18 0.20 1</diffuse></material>
+      </visual>
+      <!-- Monitor housing -->
+      <collision name="monitor_col">
+        <pose>-0.09 0 0.27 0 0 0</pose>
+        <geometry><box><size>0.03 0.50 0.30</size></box></geometry>
+      </collision>
+      <visual name="monitor_body">
+        <pose>-0.09 0 0.27 0 0 0</pose>
+        <geometry><box><size>0.03 0.50 0.30</size></box></geometry>
+        <material><ambient>0.10 0.10 0.12 1</ambient><diffuse>0.14 0.14 0.16 1</diffuse></material>
+      </visual>
+      <!-- Illuminated display screen facing +X (toward user) -->
+      <visual name="monitor_screen">
+        <pose>-0.073 0 0.27 0 0 0</pose>
+        <geometry><box><size>0.004 0.46 0.26</size></box></geometry>
+        <material><ambient>0.18 0.28 0.42 1</ambient><diffuse>0.22 0.38 0.58 1</diffuse><specular>0.4 0.4 0.4 1</specular></material>
+      </visual>
+
+      <!-- Keyboard -->
+      <collision name="keyboard_col">
+        <pose>0.12 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.14 0.42 0.02</size></box></geometry>
+      </collision>
+      <visual name="keyboard_vis">
+        <pose>0.12 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.14 0.42 0.02</size></box></geometry>
+        <material><ambient>0.15 0.15 0.17 1</ambient><diffuse>0.20 0.20 0.22 1</diffuse></material>
+      </visual>
+
+      <!-- Mouse -->
+      <visual name="mouse_vis">
+        <pose>0.12 -0.27 0.012 0 0 0</pose>
+        <geometry><box><size>0.09 0.055 0.024</size></box></geometry>
+        <material><ambient>0.15 0.15 0.17 1</ambient><diffuse>0.20 0.20 0.22 1</diffuse></material>
+      </visual>
+
+      <!-- Compact desktop CPU tower beside monitor -->
+      <collision name="cpu_col">
+        <pose>-0.05 0.38 0.17 0 0 0</pose>
+        <geometry><box><size>0.32 0.16 0.34</size></box></geometry>
+      </collision>
+      <visual name="cpu_vis">
+        <pose>-0.05 0.38 0.17 0 0 0</pose>
+        <geometry><box><size>0.32 0.16 0.34</size></box></geometry>
+        <material><ambient>0.12 0.13 0.15 1</ambient><diffuse>0.16 0.17 0.20 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

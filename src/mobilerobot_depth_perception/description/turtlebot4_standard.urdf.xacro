@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot name="turtlebot4_standard" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Configurable OAK-D camera pitch (radians, default 0.0 = horizontal forward) -->
+  <xacro:arg name="oakd_pitch" default="0.0"/>
+
+  <!-- Shared visual materials -->
+  <material name="tb4_charcoal"><color rgba="0.18 0.19 0.21 1.0"/></material>
+  <material name="tb4_dark_matte"><color rgba="0.11 0.11 0.13 1.0"/></material>
+  <material name="tb4_rubber"><color rgba="0.07 0.07 0.08 1.0"/></material>
+  <material name="tb4_light_gray"><color rgba="0.78 0.80 0.83 1.0"/></material>
+  <material name="tb4_aluminum"><color rgba="0.70 0.73 0.76 1.0"/></material>
+  <material name="tb4_oakd_silver"><color rgba="0.34 0.37 0.42 1.0"/></material>
+  <material name="tb4_lidar_navy"><color rgba="0.12 0.16 0.24 1.0"/></material>
+  <material name="tb4_oled_blue"><color rgba="0.10 0.38 0.62 1.0"/></material>
+  <material name="tb4_cyan_led"><color rgba="0.12 0.76 0.92 1.0"/></material>
+
+  <!-- Modular robot sub-assemblies -->
+  <xacro:include filename="$(find mobilerobot_depth_perception)/description/inertial_macros.xacro"/>
+  <xacro:include filename="$(find mobilerobot_depth_perception)/description/create3_base.xacro"/>
+  <xacro:include filename="$(find mobilerobot_depth_perception)/description/tb4_shell_deck.xacro"/>
+  <xacro:include filename="$(find mobilerobot_depth_perception)/description/sensors_and_plugins.xacro"/>
+
+</robot>

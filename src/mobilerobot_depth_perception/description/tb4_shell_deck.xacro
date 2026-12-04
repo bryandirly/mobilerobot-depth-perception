@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- TurtleBot 4 Standard superstructure (shell, 4 standoffs, camera bracket, top sensor deck) -->
+  <!-- Overall height reaches ~0.351 m with RPLIDAR A1M8 mounted centered on top deck -->
+
+  <!-- Shell & electronics bay (Z_floor = 0.104..0.146 m -> Z_base = 0.068..0.110 m) -->
+  <link name="shell_link">
+    <!-- Main TurtleBot 4 Standard rear/mid shell housing -->
+    <visual name="tb4_shell_body">
+      <origin xyz="-0.015 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.148" length="0.042"/>
+      </geometry>
+      <material name="tb4_dark_matte"/>
+    </visual>
+
+    <!-- Front-top OLED HMI screen bezel -->
+    <visual name="tb4_hmi_display">
+      <origin xyz="0.085 0.0 0.023" rpy="0.0 0.18 0.0"/>
+      <geometry>
+        <box size="0.036 0.064 0.008"/>
+      </geometry>
+      <material name="tb4_oled_blue"/>
+    </visual>
+
+    <!-- 4 vertical aluminum standoffs connecting shell (Z_floor=0.146) to top deck (Z_floor=0.275) -->
+    <!-- Length = 0.129 m, center at +0.021 + 0.0645 = +0.0855 relative to shell_link -->
+    <visual name="standoff_fl">
+      <origin xyz="0.088 0.088 0.0855" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.007" length="0.129"/></geometry>
+      <material name="tb4_aluminum"/>
+    </visual>
+    <visual name="standoff_fr">
+      <origin xyz="0.088 -0.088 0.0855" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.007" length="0.129"/></geometry>
+      <material name="tb4_aluminum"/>
+    </visual>
+    <visual name="standoff_rl">
+      <origin xyz="-0.095 0.088 0.0855" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.007" length="0.129"/></geometry>
+      <material name="tb4_aluminum"/>
+    </visual>
+    <visual name="standoff_rr">
+      <origin xyz="-0.095 -0.088 0.0855" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.007" length="0.129"/></geometry>
+      <material name="tb4_aluminum"/>
+    </visual>
+
+    <!-- Front OAK-D camera mounting cross-bracket (at Z_floor = 0.230 m -> +0.105 relative to shell) -->
+    <visual name="oakd_mount_crossbar">
+      <origin xyz="0.095 0.0 0.105" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.018 0.165 0.022"/>
+      </geometry>
+      <material name="tb4_charcoal"/>
+    </visual>
+
+    <collision name="tb4_shell_collision">
+      <origin xyz="-0.015 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.148" length="0.042"/>
+      </geometry>
+    </collision>
+
+    <xacro:cylinder_inertial mass="0.45" radius="0.148" length="0.042">
+      <origin xyz="-0.015 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    </xacro:cylinder_inertial>
+  </link>
+
+  <joint name="shell_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="shell_link"/>
+    <!-- Z_floor = 0.125 m -> Z_base = 0.089 m -->
+    <origin xyz="0.0 0.0 0.089" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <!-- Top Sensor Deck Plate (Z_floor = 0.275..0.285 m -> center at Z_floor = 0.280 m -> Z_base = 0.244 m) -->
+  <link name="top_deck_link">
+    <visual name="top_deck_plate">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.145" length="0.010"/>
+      </geometry>
+      <material name="tb4_dark_matte"/>
+    </visual>
+    <collision name="top_deck_collision">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.145" length="0.010"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.30" radius="0.145" length="0.010">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    </xacro:cylinder_inertial>
+  </link>
+
+  <joint name="top_deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="top_deck_link"/>
+    <origin xyz="0.0 0.0 0.244" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+</robot>

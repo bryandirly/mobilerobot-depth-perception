@@ -1,0 +1,225 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================================================================== -->
+  <!-- 1. IMU Sensor (centered inside Create 3 base, Z_floor = 0.080 m)      -->
+  <!-- ===================================================================== -->
+  <link name="imu_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry><box size="0.025 0.025 0.010"/></geometry>
+      <material name="tb4_oled_blue"/>
+    </visual>
+    <xacro:box_inertial mass="0.02" x="0.025" y="0.025" z="0.010">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    </xacro:box_inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.0 0.0 0.044" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <topic>imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================================================================== -->
+  <!-- 2. 2D LiDAR: RPLIDAR A1M8 (centered on top deck, scan Z_floor=0.320m) -->
+  <!--    Top cap reaches Z_floor = 0.351 m (total TurtleBot 4 height)       -->
+  <!-- ===================================================================== -->
+  <link name="rplidar_link">
+    <!-- Base pedestal below scan plane (Z_floor = 0.285..0.310 m) -->
+    <visual name="rplidar_base">
+      <origin xyz="0.0 0.0 -0.0225" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.038" length="0.025"/></geometry>
+      <material name="tb4_charcoal"/>
+    </visual>
+    <!-- Optical scanning turret (Z_floor = 0.310..0.351 m, scan plane at 0.320 m) -->
+    <visual name="rplidar_turret">
+      <origin xyz="0.0 0.0 0.0105" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.036" length="0.041"/></geometry>
+      <material name="tb4_lidar_navy"/>
+    </visual>
+    <collision name="rplidar_collision">
+      <origin xyz="0.0 0.0 -0.002" rpy="0.0 0.0 0.0"/>
+      <geometry><cylinder radius="0.039" length="0.066"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.17" radius="0.038" length="0.066">
+      <origin xyz="0.0 0.0 -0.002" rpy="0.0 0.0 0.0"/>
+    </xacro:cylinder_inertial>
+  </link>
+
+  <joint name="rplidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rplidar_link"/>
+    <!-- Z_floor = 0.320 m -> Z_base = 0.284 m -->
+    <origin xyz="0.0 0.0 0.284" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <gazebo reference="rplidar_link">
+    <sensor name="rplidar_a1" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <topic>scan</topic>
+      <gz_frame_id>rplidar_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================================================================== -->
+  <!-- 3. OAK-D Stereo / RGB-D Depth Camera (Primary TA 1 Sensor)            -->
+  <!--    Physical oakd_link at x=0.11 m, z_floor=0.23 m (configurable pitch)-->
+  <!--    + Standard ROS optical frame oakd_rgb_camera_optical_frame         -->
+  <!-- ===================================================================== -->
+  <link name="oakd_link">
+    <!-- OAK-D stereo aluminum/charcoal body -->
+    <visual name="oakd_body">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry><box size="0.028 0.097 0.030"/></geometry>
+      <material name="tb4_oakd_silver"/>
+    </visual>
+    <!-- Front glass visor & 3 stereo/RGB lenses facing +X -->
+    <visual name="oakd_front_face">
+      <origin xyz="0.0145 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry><box size="0.002 0.091 0.024"/></geometry>
+      <material name="tb4_rubber"/>
+    </visual>
+    <visual name="oakd_lens_center">
+      <origin xyz="0.016 0.0 0.0" rpy="0.0 ${pi/2} 0.0"/>
+      <geometry><cylinder radius="0.007" length="0.003"/></geometry>
+      <material name="tb4_cyan_led"/>
+    </visual>
+    <visual name="oakd_lens_left">
+      <origin xyz="0.016 0.035 0.0" rpy="0.0 ${pi/2} 0.0"/>
+      <geometry><cylinder radius="0.006" length="0.003"/></geometry>
+      <material name="tb4_oled_blue"/>
+    </visual>
+    <visual name="oakd_lens_right">
+      <origin xyz="0.016 -0.035 0.0" rpy="0.0 ${pi/2} 0.0"/>
+      <geometry><cylinder radius="0.006" length="0.003"/></geometry>
+      <material name="tb4_oled_blue"/>
+    </visual>
+    <collision name="oakd_collision">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry><box size="0.028 0.097 0.030"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.09" x="0.028" y="0.097" z="0.030">
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    </xacro:box_inertial>
+  </link>
+
+  <joint name="oakd_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="oakd_link"/>
+    <!-- x = 0.11 m, Z_floor = 0.230 m -> Z_base = 0.194 m -->
+    <origin xyz="0.11 0.0 0.194" rpy="0.0 $(arg oakd_pitch) 0.0"/>
+  </joint>
+
+  <!-- Standard ROS camera optical frame: Z-forward, X-right, Y-down -->
+  <link name="oakd_rgb_camera_optical_frame"/>
+
+  <joint name="oakd_optical_joint" type="fixed">
+    <parent link="oakd_link"/>
+    <child link="oakd_rgb_camera_optical_frame"/>
+    <origin xyz="0.0 0.0 0.0" rpy="${-pi/2} 0.0 ${-pi/2}"/>
+  </joint>
+
+  <gazebo reference="oakd_link">
+    <sensor name="oakd_rgbd_camera" type="rgbd_camera">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>15.0</update_rate>
+      <topic>oakd</topic>
+      <!-- Gazebo Jetty rgbd_camera generates 3D PointCloud2 in FLU sensor frame (oakd_link: +X fwd, +Y left, +Z up). -->
+      <!-- Optical frame oakd_rgb_camera_optical_frame (+Z fwd, +X right, +Y down) is published in TF for 2D-to-3D projection. -->
+      <gz_frame_id>oakd_link</gz_frame_id>
+      <camera name="oakd">
+        <horizontal_fov>1.309</horizontal_fov> <!-- ~75 deg HFOV -->
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.2</near>
+          <far>10.0</far>
+        </clip>
+        <depth_camera>
+          <clip>
+            <near>0.2</near>
+            <far>10.0</far>
+          </clip>
+        </depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================================================================== -->
+  <!-- 4. Gazebo Jetty Differential Drive & Joint State Publisher Plugins    -->
+  <!-- ===================================================================== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-1.0</min_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+      <min_angular_acceleration>-2.0</min_angular_acceleration>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+</robot>
